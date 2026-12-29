@@ -278,7 +278,7 @@ dialog.nav-suche::after, .nav-panel::after {
   .nav-zusatz { flex: 1; }
   body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
   
-  body > main:not(.hg-main) { overflow-x: auto; }
+  body:not(.tor) > main:not(.hg-main) { overflow-x: auto; }
   
   .nav-unten {
     display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; justify-content: space-around;
