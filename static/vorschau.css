@@ -1,9 +1,9 @@
 dialog.neu-da {
-  width: min(340px, calc(100vw - 40px)); max-width: none; max-height: none; margin: auto; padding: 0; border: 0;
+  width: min(320px, 78vw); max-width: none; max-height: none; margin: auto; padding: 0; border: 0;
   background: none; color: var(--text); overflow: visible; text-align: center; cursor: pointer; outline: none;
 }
 dialog.neu-da::backdrop { background: rgba(255, 255, 255, .8); }
-.neu-da img { display: block; width: 150px; margin: 0 auto -36px; }
+.neu-da img { display: block; width: 150px; margin: 0 auto -25px; }
 .neu-blatt { position: relative; padding: 34px 26px 26px; background: var(--flaeche); border: 2px solid var(--tinte); border-radius: var(--krakel-a); box-shadow: 3px 5px 0 rgba(0, 0, 0, .07); }
 .neu-blatt .tor-hand { position: absolute; top: -12px; left: 52px; width: 50px; height: 26px; overflow: visible; fill: var(--hg); stroke: var(--tinte); stroke-width: 2.6; transform: rotate(-3deg); }
 .neu-blatt .tor-hand.r { left: auto; right: 52px; transform: scaleX(-1); }
