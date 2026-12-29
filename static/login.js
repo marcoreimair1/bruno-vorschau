@@ -11,6 +11,7 @@
   var tinte = kopf.querySelector(".bf-tinte"), brille = kopf.querySelector(".bf-brille");
   var brauen = kopf.querySelectorAll(".bf-braue"), augen = kopf.querySelectorAll(".bf-auge");
   var mund = kopf.querySelector(".bf-mund"), lachen = kopf.querySelector(".bf-lachen");
+  var laden = document.querySelector(".tor-laden");
   var karte = document.querySelector(".tor-karte"), titel = karte.querySelector(".tor-titel svg");
   var zettel = document.querySelector(".tor-zettel"), haende = karte.querySelectorAll(".tor-hand");
   var stift = document.querySelector(".tor-stift");
@@ -220,7 +221,7 @@
 
   /* Eigener Schriftzug ueber der Seite, unabhaengig von Kopf und Karte */
   function schwebend(r) {
-    var el = titel.cloneNode(true);
+    var el = titel.cloneNode(true); el.setAttribute("class", "schwebend");
     el.style.cssText = "position:fixed;z-index:8;margin:0;fill:var(--tinte);overflow:visible;pointer-events:none;will-change:transform;left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px";
     body.appendChild(el);
     return el;
@@ -241,9 +242,17 @@
       html.classList.add("laeuft");
       await platz;
 
+      // Ladestrich: laeuft mit bis zum Blatt (Zeichnen, dann die Wartezeiten von 2. und 3.)
+      var ZEICHNEN = 4300;
+      if (laden) {
+        var bisBlatt = ZEICHNEN / tempo + 2810;
+        bewege(laden, [{ opacity: 0 }, { opacity: 1 }], 600, { delay: 500 });
+        bewege(laden.lastElementChild, [{ strokeDashoffset: 101 }, { strokeDashoffset: 62, offset: .4 }, { strokeDashoffset: 38, offset: .7 }, { strokeDashoffset: 0 }], bisBlatt - 500, { delay: 500, easing: "linear" });
+      }
+
       // 1. Der Bleistift zeichnet Bruno
       tinte.setAttribute("mask", "url(#bf-maske)");
-      var ende = await zeichnen({ svg: svg, linien: kopf.querySelectorAll(".bf-stift path"), dauer: 4300 });
+      var ende = await zeichnen({ svg: svg, linien: kopf.querySelectorAll(".bf-stift path"), dauer: ZEICHNEN });
       tinte.removeAttribute("mask");
 
       // 2. Bruno wacht auf
@@ -288,6 +297,7 @@
       await warte(720);
 
       // 4. Bruno springt hinter sein Blatt, die Brille wird zum Schriftzug, die Werkstatt erscheint
+      if (laden) { bewege(laden, [{ opacity: 1 }, { opacity: 0 }], 350, { easing: "ease-out" }); }
       var t0 = titel.getBoundingClientRect(), bm = mitte(b0), tm = mitte(t0);
       html.classList.add("werkstatt");
       bewege(brille, [{ opacity: 0 }, { opacity: 0 }], 1);
@@ -325,7 +335,7 @@
       await warte(640);
     } finally {
       merken();
-      document.querySelectorAll("body > .tor-titel, body > svg:not(.tor-stift)").forEach(function (e) { e.remove(); });
+      document.querySelectorAll("body > .schwebend").forEach(function (e) { e.remove(); });
       bewegungen.forEach(function (a) { a.cancel(); });
       tinte.removeAttribute("mask"); tinte.style.color = "";
       stift.style.opacity = 0; stift.style.transform = "";

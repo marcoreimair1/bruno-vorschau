@@ -198,10 +198,12 @@ html.drinnen .tor .version { opacity: 0; transition: opacity .3s; }
 
 
 .tor-stift { position: fixed; left: 0; top: 0; z-index: 9; width: 170px; height: 170px; pointer-events: none; opacity: 0; transform-origin: 5.5% 94.5%; overflow: visible; }
-.tor-weiter {
-  position: fixed; left: 0; right: 0; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 9; margin: 0; text-align: center;
-  color: var(--text-2); font-size: 14px; opacity: 0; pointer-events: none;
+
+.tor-laden {
+  position: fixed; left: calc(50% - 42px); bottom: calc(44px + env(safe-area-inset-bottom)); z-index: 4; width: 84px; height: 6px;
+  overflow: visible; fill: none; stroke: var(--welle); stroke-width: 1.2; stroke-linecap: round; opacity: 0; pointer-events: none;
 }
+.tor-laden .voll { stroke: var(--stift); stroke-width: 1.5; stroke-dasharray: 100 200; stroke-dashoffset: 101; }
 
 html.auftritt body.tor { overflow: hidden; }
 html.auftritt .tor-buehne { pointer-events: none; }
@@ -209,8 +211,6 @@ html.auftritt body.tor::before { opacity: 0; }
 html.auftritt .tor-karte, html.auftritt .tor-zettel, html.auftritt .tor .version { opacity: 0; }
 html.auftritt .tor-kopf { visibility: hidden; }
 html.auftritt.laeuft .tor-kopf { visibility: visible; z-index: 5; }
-html.auftritt .tor-weiter { animation: weiter .5s 1.2s forwards; }
-@keyframes weiter { to { opacity: 1; } }
 
 html.werkstatt body.tor::before {
   opacity: 1; -webkit-mask: linear-gradient(to top, black 40%, transparent 60%) 0 0 / 100% 260% no-repeat;
