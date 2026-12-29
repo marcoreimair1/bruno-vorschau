@@ -252,17 +252,22 @@
 
       // 3. Der Schriftzug faellt ihm als Brille auf die Nase
       svg.style.setProperty("--ax", "0px"); svg.style.setProperty("--ay", "-12px");
+      // Fallhoehe nach dem Fenster: am Handy ist Bruno kleiner, die Brille soll trotzdem von ueber dem Rand kommen
+      var fall = Math.max(600, innerHeight * 1.17 / (r.width * s / 622) - 455);
       bewege(brille, [
-        { opacity: 1, transform: "translateY(-720px) rotate(-38deg)" },
+        { opacity: 1, transform: "translateY(" + -fall + "px) rotate(-38deg)" },
         { opacity: 1, transform: "translateY(26px) rotate(7deg)", offset: .5, easing: "ease-out" },
         { opacity: 1, transform: "translateY(-40px) rotate(-6deg)", offset: .7, easing: "ease-in" },
         { opacity: 1, transform: "translateY(6px) rotate(2deg)", offset: .88 },
         { opacity: 1, transform: "none" }], 900, { easing: "ease-in" });
-      await warte(440);
+      var faellt = bewegungen[bewegungen.length - 1];
+      // Der Aufprall haengt am selben Start wie der Fall, damit er auch auf langsamen Geraeten zusammenpasst
+      bewege(alles, [{ transform: "none" }, { transform: "translateY(22px) scale(1.06, .92)", offset: .3 }, { transform: "translateY(-10px) scale(.98, 1.04)", offset: .65 }, { transform: "none" }], 460, { delay: 470 });
+      brauen.forEach(function (b) { bewege(b, [{ transform: "none" }, { transform: "translateY(-38px)" }], 300, { easing: FEDER, delay: 470 }); });
+      await faellt.ready.catch(function () {});
+      await warte(470);
       svg.style.setProperty("--ay", "0px");
-      bewege(alles, [{ transform: "none" }, { transform: "translateY(22px) scale(1.06, .92)", offset: .3 }, { transform: "translateY(-10px) scale(.98, 1.04)", offset: .65 }, { transform: "none" }], 460);
-      brauen.forEach(function (b) { bewege(b, [{ transform: "none" }, { transform: "translateY(-38px)" }], 300, { easing: FEDER }); });
-      await warte(560);
+      await warte(530);
       bewege(mund, [{ opacity: 0 }, { opacity: 0 }], 1);
       bewege(lachen, [{ opacity: 1, transform: "scale(.75, .5)" }, { opacity: 1, transform: "none" }], 300, { easing: FEDER });
       bewege(alles, [{ transform: "none" }, { transform: "rotate(-6deg)", offset: .3 }, { transform: "rotate(-6deg)", offset: .75 }, { transform: "none" }], 900);
@@ -271,7 +276,7 @@
       await warte(720);
 
       // 4. Bruno springt hinter sein Blatt, die Brille wird zum Schriftzug, die Werkstatt erscheint
-      var b0 = brille.getBoundingClientRect(), t0 = titel.getBoundingClientRect(), bm = mitte(b0), tm = mitte(t0);
+      var b0 = brille.firstElementChild.getBoundingClientRect(), t0 = titel.getBoundingClientRect(), bm = mitte(b0), tm = mitte(t0);
       html.classList.add("werkstatt");
       bewege(brille, [{ opacity: 0 }, { opacity: 0 }], 1);
       bewege(karte, [
