@@ -167,7 +167,7 @@
     stift.style.transform = "translate(" + (x - b * .055) + "px," + (y - b * .945) + "px) rotate(" + winkel + "deg)";
   }
 
-  /* Zahl ueber dem Ladestrich: laeuft in Zehnern mit, jede neue Ziffer zeichnet sich selbst (Feld 7 x 10) */
+  /* Zahl links ueber dem Ladestrich: laeuft in Zehnern mit, jede neue Ziffer zeichnet sich selbst (Feld 7 x 10) */
   var ZIFFERN = [
     "M3.7 .5C1.600 .6 .5 2.800 .6 5.400S1.900 9.700 3.600 9.500 6.600 7.300 6.400 4.600 5.200 .3 3.200 .8",
     "M1.500 2.700C2.600 2.200 3.500 1.400 4.200 .4 4 3.400 4 6.500 4.200 9.600",
@@ -179,24 +179,25 @@
     "M.8 .9C2.700 .7 4.600 .8 6.400 .6 5 3.400 3.700 6.400 2.900 9.600",
     "M5.700 1.700C4.800 .1 1.700 .3 1.500 2.300 1.400 4.400 6.200 4.900 6.200 7.300 6.200 9.900 1 10 .8 7.500 .7 5 5.700 4.300 5.700 1.700",
     "M6 3.400C5.600 5.400 1.200 5.900 1 3.100 .9 1 2.900 .2 4.300 .6 6 1.100 6.100 3 5.900 4.900 5.700 6.700 5 8.200 4.200 9.600"];
+  var PROZENT = "M2.200 .8C.9 .7 .5 1.900 .6 2.900 .8 4.300 3.400 4.400 3.600 2.700 3.700 1.500 3.200 .8 2.100 .8M7 .5C5 3.500 3 6.500 1.300 9.600M6.300 5.900C4.800 5.800 4.400 7 4.600 8.100 4.800 9.500 7.400 9.600 7.500 7.900 7.600 6.600 7.100 5.900 6 5.900";
   var zahlUhr = 0;
   function zahlAus() { clearInterval(zahlUhr); if (laden) { laden.querySelector(".zahl").textContent = ""; } }
   function zahlMitlaufen(strich) {
     var feld = laden.querySelector(".zahl"), alt = "";
     zahlAus();
     zahlUhr = setInterval(function () {
-      var prozent = 100 - parseFloat(getComputedStyle(strich).strokeDashoffset), neu = String(Math.round(prozent / 10) * 10);
+      var prozent = 100 - parseFloat(getComputedStyle(strich).strokeDashoffset), neu = Math.round(prozent / 10) * 10 + "%";
       if (!(prozent >= 5) || neu === alt) { return; }
       if (neu.length !== alt.length) { feld.textContent = ""; }
       neu.split("").forEach(function (z, i) {
         if (feld.children[i] && alt[i] === z) { return; }
         var p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        p.setAttribute("d", ZIFFERN[z]); p.setAttribute("pathLength", 100);
-        p.setAttribute("transform", "translate(" + (44.5 + (i - (neu.length - 1) / 2) * 9) + " -17)");
+        p.setAttribute("d", ZIFFERN[z] || PROZENT); p.setAttribute("pathLength", 100);
+        p.setAttribute("transform", "translate(" + (i * 9 + (z === "%" ? 1.5 : 0)) + " 0)");
         if (feld.children[i]) { feld.replaceChild(p, feld.children[i]); } else { feld.appendChild(p); }
       });
       alt = neu;
-      if (neu === "100") { clearInterval(zahlUhr); }
+      if (neu === "100%") { clearInterval(zahlUhr); }
     }, 80);
   }
 
