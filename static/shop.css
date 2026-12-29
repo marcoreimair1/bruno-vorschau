@@ -578,8 +578,6 @@ img[data-gross] { cursor: zoom-in; }
 @media (max-width: 640px) {
   main { padding: 16px; }
   
-  .nav-logo { flex: 1; }
-  .nav-schriftzug { margin-left: auto; }
   .nav-zusatz { display: none; }
   main.start { padding: 28px 16px 60px; }
   .start-gruss h1 { font-size: 30px; }
