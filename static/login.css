@@ -200,10 +200,10 @@ html.drinnen .tor .version { opacity: 0; transition: opacity .3s; }
 .tor-stift { position: fixed; left: 0; top: 0; z-index: 9; width: 170px; height: 170px; pointer-events: none; opacity: 0; transform-origin: 5.5% 94.5%; overflow: visible; }
 
 .tor-laden {
-  position: fixed; left: calc(50% - 42px); bottom: calc(44px + env(safe-area-inset-bottom)); z-index: 4; width: 84px; height: 6px;
-  overflow: visible; fill: none; stroke: var(--welle); stroke-width: 1.2; stroke-linecap: round; opacity: 0; pointer-events: none;
+  position: fixed; left: calc(50% - 104px); bottom: calc(9vh + env(safe-area-inset-bottom)); z-index: 4; width: 208px; height: 13px;
+  overflow: visible; fill: none; stroke: var(--welle); stroke-width: 1.5; stroke-linecap: round; opacity: 0; pointer-events: none;
 }
-.tor-laden .voll { stroke: var(--stift); stroke-width: 1.5; stroke-dasharray: 100 200; stroke-dashoffset: 101; }
+.tor-laden .voll { stroke: var(--tinte); stroke-width: 2.1; stroke-dasharray: 100 200; stroke-dashoffset: 101; }
 
 html.auftritt body.tor { overflow: hidden; }
 html.auftritt .tor-buehne { pointer-events: none; }
@@ -229,6 +229,7 @@ html.werkstatt body.tor::before {
   .tor-hand { width: 54px; height: 28px; }
   .tor-arm { width: 86px; height: 129px; right: 6px; }
   .tor-stift { width: 120px; height: 120px; }
+  .tor-laden { left: calc(50% - 88px); bottom: calc(13vh + env(safe-area-inset-bottom)); width: 176px; height: 11px; }
   .tor-zettel { margin-top: 16px; }
 }
 
