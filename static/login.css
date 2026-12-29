@@ -29,7 +29,7 @@ main.tor-buehne {
   padding: 0; border: 0; background: none; border-radius: 0; margin-bottom: calc(min(236px, 30vh, 58vw) * -.235);
 }
 .tor-kopf:hover { background: none; }
-.bf-kopf { display: block; width: 100%; height: auto; overflow: visible; color: var(--tinte); }
+.bf-kopf { display: block; width: 100%; height: auto; overflow: visible; color: var(--tinte); transform-origin: 52.6% 92.4%; }
 .bf-tinte { fill: currentColor; stroke: currentColor; stroke-width: 1.4; }   
 .bf-papier { fill: var(--hg); stroke: none; }
 .bf-flick { fill: none; stroke: currentColor; stroke-width: 13; stroke-linecap: round; }

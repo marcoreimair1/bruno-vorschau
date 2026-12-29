@@ -1,0 +1,27 @@
+dialog.neu-da {
+  width: min(340px, calc(100vw - 40px)); max-width: none; max-height: none; margin: auto; padding: 0; border: 0;
+  background: none; color: var(--text); overflow: visible; text-align: center; cursor: pointer; outline: none;
+}
+dialog.neu-da::backdrop { background: rgba(255, 255, 255, .8); }
+.neu-da img { display: block; width: 150px; margin: 0 auto -36px; }
+.neu-blatt { position: relative; padding: 34px 26px 26px; background: var(--flaeche); border: 2px solid var(--tinte); border-radius: var(--krakel-a); box-shadow: 3px 5px 0 rgba(0, 0, 0, .07); }
+.neu-blatt .tor-hand { position: absolute; top: -12px; left: 52px; width: 50px; height: 26px; overflow: visible; fill: var(--hg); stroke: var(--tinte); stroke-width: 2.6; transform: rotate(-3deg); }
+.neu-blatt .tor-hand.r { left: auto; right: 52px; transform: scaleX(-1); }
+.neu-blatt h2 { margin: 0 0 6px; font-size: 22px; }
+.neu-blatt p { margin: 0 0 20px; color: var(--text-2); font-size: 15px; }
+.neu-blatt button { position: relative; display: block; width: 100%; min-height: 50px; padding: 0 16px; border: 0; background: var(--tinte); color: var(--tinte-text); font: inherit; font-size: 16px; font-weight: 700; border-radius: var(--krakel-klein); cursor: pointer; }
+.neu-blatt button:hover { background: var(--tinte); }
+.neu-blatt button svg { position: absolute; left: 16px; right: 16px; bottom: 7px; width: calc(100% - 32px); height: 7px; fill: none; stroke: #E5484D; stroke-width: 2.6; stroke-linecap: round; opacity: 0; }
+.neu-blatt button path { stroke-dasharray: 100 200; stroke-dashoffset: 100; }
+.neu-da.laedt button svg { opacity: 1; }
+.neu-da.laedt button path { stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  dialog.neu-da::backdrop { animation: neu-blende .5s ease both; }
+  .neu-blatt { animation: neu-blatt .7s cubic-bezier(.3, .9, .3, 1) both; }
+  .neu-da img { animation: neu-kopf .8s .45s cubic-bezier(.3, 1.3, .5, 1) both; }
+  .neu-blatt .tor-hand { animation: neu-blende .3s .75s ease both; }
+  .neu-da.laedt button path { transition: stroke-dashoffset .9s cubic-bezier(.4, 0, .3, 1); }
+}
+@keyframes neu-blende { from { opacity: 0; } }
+@keyframes neu-blatt { from { opacity: 0; transform: translateY(26px) rotate(1.2deg); } }
+@keyframes neu-kopf { from { transform: translateY(72%); opacity: 0; } 30% { opacity: 1; } }

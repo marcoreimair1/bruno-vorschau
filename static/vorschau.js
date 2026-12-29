@@ -57,4 +57,49 @@
   document.addEventListener("DOMContentLoaded", function () {
     var d = document.querySelector("[data-heute]"); if (d) { d.textContent = heute; }
   });
+
+  /* ---------- Neue Version: nachfragen, einen ruhigen Moment abwarten, dann die Karte zeigen (Prinzip wie bei Moji) */
+  var TAKT = 10000, stand = document.querySelector('meta[name="bruno-stand"]').content;
+  var fragt = false, bereit = false, karte = null, beruehrt = 0, uhrwerk = 0;
+  function text(adresse, art) { return holen(adresse, { cache: art }).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.text(); }); }
+  function nachsehen() {
+    if (fragt || bereit || document.hidden) { return; }
+    fragt = true;
+    text(hier + "stand.txt?" + Date.now(), "no-store").then(function (neu) {
+      neu = neu.trim();
+      if (!/^[0-9a-f]{12}$/.test(neu) || neu === stand) { return; }
+      // Erst melden, wenn die Seiten selbst neu sind; das legt sie auch gleich frisch in den Zwischenspeicher
+      return Promise.all(["", "start.html"].map(function (d) { return text(hier + d, "reload"); })).then(function (seiten) {
+        if (seiten.every(function (s) { return s.indexOf('content="' + neu + '"') > 0; })) { bereit = true; clearInterval(uhrwerk); anstehen(); }
+      });
+    }).catch(function () { /* offline: naechstes Mal */ }).then(function () { fragt = false; });
+  }
+  function ruhigerMoment() {
+    var h = document.documentElement, f = document.activeElement;
+    return !document.hidden && Date.now() - beruehrt > 1200 && !h.matches(".auftritt, .laeuft, .drinnen") &&
+      !document.querySelector("dialog[open], .naechstes-blatt, [aria-busy=true], .nav-panel:not([hidden]), .nav-blatt:not([hidden])") &&
+      !(f && f.matches("input, textarea, select") && f.value);
+  }
+  function anstehen() { if (ruhigerMoment()) { zeigen(); } else { setTimeout(anstehen, 300); } }
+  function zeigen() {
+    karte = document.createElement("dialog");
+    karte.className = "neu-da"; karte.setAttribute("aria-labelledby", "neu-da-titel");
+    karte.innerHTML = '<img src="' + hier + 'static/bruno-froh.svg" alt=""><div class="neu-blatt"><svg class="tor-hand l" viewBox="0 0 66 34" aria-hidden="true"><path d="M2 12C2 3 14 2 15.500 10L16 22C16 30 4 31 3 23ZM16 9C17 0 30 0 31 9L31.500 25C31 33 18 33 17 25ZM32 9C33 1 45 1 46 10L46 24C45 32 33 32 32.500 24ZM47 12C48 4 60 5 60 13L59 21C58 29 47 28 47 21Z"/></svg><svg class="tor-hand r" viewBox="0 0 66 34" aria-hidden="true"><path d="M2 12C2 3 14 2 15.500 10L16 22C16 30 4 31 3 23ZM16 9C17 0 30 0 31 9L31.500 25C31 33 18 33 17 25ZM32 9C33 1 45 1 46 10L46 24C45 32 33 32 32.500 24ZM47 12C48 4 60 5 60 13L59 21C58 29 47 28 47 21Z"/></svg>' +
+      '<h2 id="neu-da-titel">Neue Version ist da</h2><p>Einmal tippen, dann geht es weiter.</p>' +
+      '<button type="button"><span>Jetzt laden</span><svg viewBox="0 0 300 8" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M2 4Q40 1.500 78 4T152 3.600T226 4.500T298 3.800"/></svg></button></div>';
+    document.body.appendChild(karte);
+    karte.addEventListener("click", laden);
+    karte.showModal();
+  }
+  function laden() {
+    if (karte.classList.contains("laedt")) { return; }
+    karte.classList.add("laedt"); karte.querySelector("button span").textContent = "Wird geladen …";
+    setTimeout(function () { location.reload(); }, 1000);
+  }
+  ["pointerdown", "scroll", "keydown"].forEach(function (n) {
+    document.addEventListener(n, function () { beruehrt = Date.now(); }, { capture: true, passive: true });
+  });
+  document.addEventListener("visibilitychange", nachsehen);
+  window.addEventListener("online", nachsehen);
+  uhrwerk = setInterval(nachsehen, TAKT); setTimeout(nachsehen, 2000);
 })();

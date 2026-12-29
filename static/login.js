@@ -218,6 +218,14 @@
 
   function mitte(r) { return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
 
+  /* Eigener Schriftzug ueber der Seite, unabhaengig von Kopf und Karte */
+  function schwebend(r) {
+    var el = titel.cloneNode(true);
+    el.style.cssText = "position:fixed;z-index:8;margin:0;fill:var(--tinte);overflow:visible;pointer-events:none;will-change:transform;left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px";
+    body.appendChild(el);
+    return el;
+  }
+
   async function auftritt() {
     if (laeuft) { return; }
     laeuft = true; abbruch = false; bewegungen = []; tempo = 1.4;
@@ -239,7 +247,7 @@
       tinte.removeAttribute("mask");
 
       // 2. Bruno wacht auf
-      bewege(alles, [{ transform: "scale(1)" }, { transform: "scale(1.07, .9)", offset: .25 }, { transform: "scale(.95, 1.08)", offset: .55 }, { transform: "scale(1)" }], 620);
+      bewege(svg, [{ transform: "scale(1)" }, { transform: "scale(1.07, .9)", offset: .25 }, { transform: "scale(.95, 1.08)", offset: .55 }, { transform: "scale(1)" }], 620);
       brauen.forEach(function (b) {
         bewege(b, [{ transform: "none" }, { transform: "translateY(-46px)", offset: .4 }, { transform: "translateY(6px)", offset: .7 }, { transform: "none" }], 640);
       });
@@ -252,31 +260,35 @@
 
       // 3. Der Schriftzug faellt ihm als Brille auf die Nase
       svg.style.setProperty("--ax", "0px"); svg.style.setProperty("--ay", "-12px");
-      // Fallhoehe nach dem Fenster: am Handy ist Bruno kleiner, die Brille soll trotzdem von ueber dem Rand kommen
-      var fall = Math.max(600, innerHeight * 1.17 / (r.width * s / 622) - 455);
-      bewege(brille, [
-        { opacity: 1, transform: "translateY(" + -fall + "px) rotate(-38deg)" },
-        { opacity: 1, transform: "translateY(26px) rotate(7deg)", offset: .5, easing: "ease-out" },
-        { opacity: 1, transform: "translateY(-40px) rotate(-6deg)", offset: .7, easing: "ease-in" },
-        { opacity: 1, transform: "translateY(6px) rotate(2deg)", offset: .88 },
-        { opacity: 1, transform: "none" }], 900, { easing: "ease-in" });
+      // Sie faellt als eigenes Element ueber der Zeichnung: Teile in einem SVG bewegt Safari ruckelig oder gar nicht
+      var g = svg.getBoundingClientRect(), k = g.width / 622;             // k: Fensterpunkte je Einheit der Zeichnung
+      var b0 = { left: g.left + 216 * k, top: g.top + 252.5 * k, width: 307 * k, height: 143 * k };
+      var fallend = schwebend(b0), mal = function (x, y, w) { return "translate3d(" + x + "px," + y + "px,0) rotate(" + w + "deg)"; };
+      bewege(fallend, [
+        { transform: mal(150 * k, -(b0.top + innerHeight * .65), -38), easing: "cubic-bezier(.45, .05, .85, .55)" },
+        { transform: mal(0, 14 * k, 5), offset: .69, easing: "ease-out" },
+        { transform: mal(0, -44 * k, -5), offset: .83, easing: "ease-in" },
+        { transform: mal(0, 5 * k, 1.5), offset: .94, easing: "ease-out" },
+        { transform: mal(0, 0, 0) }], 900, { easing: "linear" });
       var faellt = bewegungen[bewegungen.length - 1];
       // Der Aufprall haengt am selben Start wie der Fall, damit er auch auf langsamen Geraeten zusammenpasst
-      bewege(alles, [{ transform: "none" }, { transform: "translateY(22px) scale(1.06, .92)", offset: .3 }, { transform: "translateY(-10px) scale(.98, 1.04)", offset: .65 }, { transform: "none" }], 460, { delay: 470 });
-      brauen.forEach(function (b) { bewege(b, [{ transform: "none" }, { transform: "translateY(-38px)" }], 300, { easing: FEDER, delay: 470 }); });
+      bewege(svg, [{ transform: "none" }, { transform: "translateY(3.4%) scale(1.06, .92)", offset: .3 }, { transform: "translateY(-1.5%) scale(.98, 1.04)", offset: .65 }, { transform: "none" }], 460, { delay: 490 });
+      brauen.forEach(function (b) { bewege(b, [{ transform: "none" }, { transform: "translateY(-38px)" }], 300, { easing: FEDER, delay: 490 }); });
       await faellt.ready.catch(function () {});
-      await warte(470);
+      await warte(490);
       svg.style.setProperty("--ay", "0px");
-      await warte(530);
+      await warte(500);
+      bewege(brille, [{ opacity: 1 }, { opacity: 1 }], 1);                // sitzt: ab jetzt gehoert sie zur Zeichnung
+      fallend.remove();
       bewege(mund, [{ opacity: 0 }, { opacity: 0 }], 1);
       bewege(lachen, [{ opacity: 1, transform: "scale(.75, .5)" }, { opacity: 1, transform: "none" }], 300, { easing: FEDER });
-      bewege(alles, [{ transform: "none" }, { transform: "rotate(-6deg)", offset: .3 }, { transform: "rotate(-6deg)", offset: .75 }, { transform: "none" }], 900);
+      bewege(svg, [{ transform: "none" }, { transform: "rotate(-6deg)", offset: .3 }, { transform: "rotate(-6deg)", offset: .75 }, { transform: "none" }], 900);
       await warte(160);
       if (!abbruch) { blinzeln(true); }
       await warte(720);
 
       // 4. Bruno springt hinter sein Blatt, die Brille wird zum Schriftzug, die Werkstatt erscheint
-      var b0 = brille.firstElementChild.getBoundingClientRect(), t0 = titel.getBoundingClientRect(), bm = mitte(b0), tm = mitte(t0);
+      var t0 = titel.getBoundingClientRect(), bm = mitte(b0), tm = mitte(t0);
       html.classList.add("werkstatt");
       bewege(brille, [{ opacity: 0 }, { opacity: 0 }], 1);
       bewege(karte, [
@@ -284,9 +296,7 @@
         { opacity: 1, transform: "perspective(1100px) translateY(-14px) rotateX(6deg) rotate(-1deg)", offset: .7 },
         { opacity: 1, transform: "none" }], 900);
       // Eigene Kopie fuer den Flug, damit die Karte darunter sich frei bewegen kann
-      var flug = titel.cloneNode(true);
-      flug.style.cssText = "position:fixed;z-index:8;margin:0;fill:var(--tinte);overflow:visible;pointer-events:none;left:" + t0.left + "px;top:" + t0.top + "px;width:" + t0.width + "px;height:" + t0.height + "px";
-      body.appendChild(flug);
+      var flug = schwebend(t0);
       bewege(titel, [{ opacity: 0 }, { opacity: 0 }], 1);
       bewege(flug, [
         { transform: "translate(" + (bm.x - tm.x) + "px," + (bm.y - tm.y) + "px) scale(" + b0.width / t0.width + ")" },
