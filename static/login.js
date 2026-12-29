@@ -167,6 +167,39 @@
     stift.style.transform = "translate(" + (x - b * .055) + "px," + (y - b * .945) + "px) rotate(" + winkel + "deg)";
   }
 
+  /* Zahl ueber dem Ladestrich: laeuft in Zehnern mit, jede neue Ziffer zeichnet sich selbst (Feld 7 x 10) */
+  var ZIFFERN = [
+    "M3.7 .5C1.600 .6 .5 2.800 .6 5.400S1.900 9.700 3.600 9.500 6.600 7.300 6.400 4.600 5.200 .3 3.200 .8",
+    "M1.500 2.700C2.600 2.200 3.500 1.400 4.200 .4 4 3.400 4 6.500 4.200 9.600",
+    "M.9 2.700C1.100 1.100 2.400 .3 3.800 .5 5.600 .7 6.200 2.200 5.400 3.900 4.500 5.800 2.400 7.600 .7 9.300 2.600 9 4.600 9.200 6.500 9.100",
+    "M1 1.500C2.200 .3 5.400 .1 5.600 2.200 5.700 3.900 4 4.600 2.700 4.700 4.600 4.600 6.400 5.400 6.200 7.200 6 9.500 2.600 10 .8 8.500",
+    "M3.900 .4C3.200 2.700 2 4.700 .6 6.600 2.700 6.400 4.700 6.500 6.700 6.300M4.900 4C4.600 5.900 4.700 7.800 4.800 9.700",
+    "M6 .6C4.600 .8 3.200 .7 1.700 .7 1.500 2 1.300 3.200 1.100 4.400 2.600 3.500 5.900 3.400 6.200 6.200 6.400 9.200 3 10.200 .8 8.600",
+    "M5.300 .5C3 1.300 .8 4 .8 6.700 .8 8.700 2.200 9.700 3.700 9.500 5.500 9.300 6.500 7.800 6.100 6.300 5.600 4.400 2.500 4.400 1 6.600",
+    "M.8 .9C2.700 .7 4.600 .8 6.400 .6 5 3.400 3.700 6.400 2.900 9.600",
+    "M5.700 1.700C4.800 .1 1.700 .3 1.500 2.300 1.400 4.400 6.200 4.900 6.200 7.300 6.200 9.900 1 10 .8 7.500 .7 5 5.700 4.300 5.700 1.700",
+    "M6 3.400C5.600 5.400 1.200 5.900 1 3.100 .9 1 2.900 .2 4.300 .6 6 1.100 6.100 3 5.900 4.900 5.700 6.700 5 8.200 4.200 9.600"];
+  var zahlUhr = 0;
+  function zahlAus() { clearInterval(zahlUhr); if (laden) { laden.querySelector(".zahl").textContent = ""; } }
+  function zahlMitlaufen(strich) {
+    var feld = laden.querySelector(".zahl"), alt = "";
+    zahlAus();
+    zahlUhr = setInterval(function () {
+      var prozent = 100 - parseFloat(getComputedStyle(strich).strokeDashoffset), neu = String(Math.round(prozent / 10) * 10);
+      if (!(prozent >= 5) || neu === alt) { return; }
+      if (neu.length !== alt.length) { feld.textContent = ""; }
+      neu.split("").forEach(function (z, i) {
+        if (feld.children[i] && alt[i] === z) { return; }
+        var p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        p.setAttribute("d", ZIFFERN[z]); p.setAttribute("pathLength", 100);
+        p.setAttribute("transform", "translate(" + (44.5 + (i - (neu.length - 1) / 2) * 9) + " -17)");
+        if (feld.children[i]) { feld.replaceChild(p, feld.children[i]); } else { feld.appendChild(p); }
+      });
+      alt = neu;
+      if (neu === "100") { clearInterval(zahlUhr); }
+    }, 80);
+  }
+
   /* Stift faehrt die Linien einer Maske ab, sie gibt dahinter die echte Zeichnung frei.
      o: svg, linien, dauer, von (Startpunkt), spitze(x, y), strich(nr) */
   function zeichnen(o) {
@@ -248,6 +281,7 @@
         var bisBlatt = ZEICHNEN / tempo + 2810;
         bewege(laden, [{ opacity: 0 }, { opacity: 1 }], 600, { delay: 500 });
         bewege(laden.lastElementChild, [{ strokeDashoffset: 101 }, { strokeDashoffset: 62, offset: .4 }, { strokeDashoffset: 38, offset: .7 }, { strokeDashoffset: 0 }], bisBlatt - 500, { delay: 500, easing: "linear" });
+        zahlMitlaufen(laden.lastElementChild);
       }
 
       // 1. Der Bleistift zeichnet Bruno
@@ -334,7 +368,7 @@
       if (zettel) { bewege(zettel, [{ opacity: 0, transform: "translateY(60px) rotate(6deg)" }, { opacity: 1, transform: "rotate(-.5deg)" }], 480, { easing: FEDER, delay: 120 }); }
       await warte(640);
     } finally {
-      merken();
+      merken(); zahlAus();
       document.querySelectorAll("body > .schwebend").forEach(function (e) { e.remove(); });
       bewegungen.forEach(function (a) { a.cancel(); });
       tinte.removeAttribute("mask"); tinte.style.color = "";
